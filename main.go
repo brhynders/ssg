@@ -2,8 +2,10 @@
 // up at the same path.
 //
 //	.md     becomes HTML, inside the layout it names
-//	.html   is a page; it can use {{ }} and {% %}, and can name a layout too
+//	.html   is a page, and can name a layout too
 //	others  are copied as they are
+//
+// Both kinds of page can use {{ }} and {% %}.
 //
 // Usage:
 //
@@ -187,7 +189,7 @@ func init() {
 	})
 }
 
-// newTemplates sets up what layouts and .html pages can use: each other's
+// newTemplates sets up what layouts and pages can use: each other's
 // files in layoutsDir, and {% for post in pages("posts") %}.
 func newTemplates(pages []page) *pongo2.TemplateSet {
 	templates := pongo2.NewSet("ssg", pongo2.NewFSLoader(os.DirFS(layoutsDir)))
@@ -226,21 +228,21 @@ func render(templates *pongo2.TemplateSet, p page) ([]byte, error) {
 		return nil, errors.New(`front matter must set "layout"`)
 	}
 
-	var content string
+	body, err := templates.FromString(p.body)
+	if err != nil {
+		return nil, explain(err)
+	}
+	content, err := body.Execute(p.meta)
+	if err != nil {
+		return nil, explain(err)
+	}
+	// Templates run first, so what they print can be Markdown too.
 	if isMarkdown {
 		var b strings.Builder
-		if err := markdown.Convert([]byte(p.body), &b); err != nil {
+		if err := markdown.Convert([]byte(content), &b); err != nil {
 			return nil, err
 		}
 		content = b.String()
-	} else {
-		t, err := templates.FromString(p.body)
-		if err != nil {
-			return nil, explain(err)
-		}
-		if content, err = t.Execute(p.meta); err != nil {
-			return nil, explain(err)
-		}
 	}
 	content = strings.TrimLeft(content, "\n")
 	if layout == "" {

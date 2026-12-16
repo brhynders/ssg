@@ -20,7 +20,7 @@ ssg serve :3000       the same, on another port
 ## Files
 
 - **`.md`** becomes HTML. It has to name a layout.
-- **`.html`** is a page you write yourself. It can use `{{ }}` and `{% %}`. A layout is optional.
+- **`.html`** is a page you write yourself. A layout is optional.
 - **Anything else** is copied as is.
 
 ## Front matter
@@ -51,7 +51,7 @@ Layouts can build on each other. Mark the parts that may change with `{% block m
 
 ## Templates
 
-`{{ }}` prints something and `{% %}` does something. Both work in layouts and `.html` pages. In `.md` files they are ordinary text.
+`{{ }}` prints something and `{% %}` does something. Both work in layouts, `.html` pages and `.md` pages.
 
 ```html
 {% for post in pages("posts") %}
@@ -61,6 +61,16 @@ Layouts can build on each other. Mark the parts that may change with `{% block m
   No posts yet.
 {% endfor %}
 ```
+
+In `.md` pages, templates run before Markdown, so they can print Markdown:
+
+```
+{% for post in pages("posts") %}
+- [{{ post.title }}]({{ post.url }})
+{% endfor %}
+```
+
+They also run inside code blocks. To show `{{ }}` there, use `verbatim`.
 
 - **`pages("posts")`** is the front matter of every page in that folder, newest `date` first.
 - **`|date:"2 January 2006"`** formats a date. Write that exact day the way you want yours to look.
