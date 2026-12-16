@@ -43,8 +43,8 @@ A layout is the frame around a page. It gets everything in the page's front matt
 
 ```html
 <!DOCTYPE html>
-<title>{{ .title }}</title>
-<main>{{ .content }}</main>
+<title>{{ title }}</title>
+<main>{{ content }}</main>
 ```
 
 Layouts can build on each other. Mark the parts that may change with `{% block main %}...{% endblock %}`, then start another layout with `{% extends "base.html" %}` and fill in only those blocks.
